@@ -25,6 +25,21 @@
         .bag-group-filter {
             flex: 1 1 auto;
         }
+
+        .bag-group-filter-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 16px;
+            width: 16px;
+            height: 16px;
+
+            svg {
+                display: block;
+                width: 16px;
+                height: 16px;
+            }
+        }
     }
 
     .bag-inventory-empty {

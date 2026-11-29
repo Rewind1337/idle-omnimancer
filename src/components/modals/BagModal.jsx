@@ -209,6 +209,7 @@ function BagModalContent({
                         value={activeGroup}
                         onChange={handleGroupChange}
                         renderButtons
+                        size="small"
                         variant="primary"
                         layer={1}
                     />

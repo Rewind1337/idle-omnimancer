@@ -15,6 +15,7 @@ export function InputRadio({
   name,
   value,
   onChange,
+  size = "medium",
   direction = "row",
   renderButtons = false,
   disabled = false,
@@ -36,36 +37,34 @@ export function InputRadio({
           </label>
         )}
 
-        <Paper layer={layer + 1} variant={variant} padding={"3px 2px 0 2px"} className="input-paper-wrapper">
-          <Flex direction={direction} padding={0}>
-            {values.map((option, index) => {
-              const optionValue = typeof option === 'object'
-                ? option.value
-                : option
+        <Flex direction={direction} padding={0}>
+          {values.map((option, index) => {
+            const optionValue = typeof option === 'object'
+              ? option.value
+              : option
 
-              const optionLabel = typeof option === 'object'
-                ? option.label
-                : option
+            const optionLabel = typeof option === 'object'
+              ? option.label
+              : option
 
-              return (
-                <Flex key={`${name ?? 'radio'}-${index}`} className="input-radio-option">
-                  {renderButtons ? (
-                    <Button transparent={(value === optionValue) ? false : true} variant={variant} checked={value === optionValue} disabled={disabled} onClick={() => handleChange(optionValue)} className={cx('input input-button')}>
+            return (
+              <Flex key={`${name ?? 'radio'}-${index}`} className="input-radio-option">
+                {renderButtons ? (
+                  <Button transparent={(value === optionValue) ? false : true} size={size} variant={variant} checked={value === optionValue} disabled={disabled} onClick={() => handleChange(optionValue)} className={cx('input input-button')}>
+                    {optionLabel}
+                  </Button>
+                ) : (
+                  <>
+                    <input {...props} type="radio" name={name} value={optionValue} checked={value === optionValue} onChange={() => handleChange(optionValue)} disabled={disabled} data-variant={variant} className={cx('input input-radio', className)} />
+                    <label data-layer={layer + 1} data-variant={variant} className="label-checkbox-text">
                       {optionLabel}
-                    </Button>
-                  ) : (
-                    <>
-                      <input {...props} type="radio" name={name} value={optionValue} checked={value === optionValue} onChange={() => handleChange(optionValue)} disabled={disabled} data-variant={variant} className={cx('input input-radio', className)} />
-                      <label data-layer={layer + 1} data-variant={variant} className="label-checkbox-text">
-                        {optionLabel}
-                      </label>
-                    </>
-                  )}
-                </Flex>
-              )
-            })}
-          </Flex>
-        </Paper>
+                    </label>
+                  </>
+                )}
+              </Flex>
+            )
+          })}
+        </Flex>
       </Paper>
     </Flex>
   )

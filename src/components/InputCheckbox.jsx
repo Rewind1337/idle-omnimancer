@@ -32,24 +32,22 @@ export function InputCheckbox({
           </label>
         )}
 
-        <Paper layer={layer + 1} variant={variant} padding={"3px 2px 0 2px"} className="input-paper-wrapper">
-          {renderButtons ? (
-            <Flex padding={0}>
-              <Button transparent={!checked} variant={variant} checked={checked} disabled={disabled} onClick={handleChange} className={cx('input input-button', className)} {...props}>
+        {renderButtons ? (
+          <Flex padding={0}>
+            <Button transparent={!checked} variant={variant} checked={checked} disabled={disabled} onClick={handleChange} className={cx('input input-button', className)} {...props}>
+              {checkboxLabel}
+            </Button>
+          </Flex>
+        ) : (
+          <Flex padding={0}>
+            <input type="checkbox" checked={checked} onChange={handleChange} disabled={disabled} data-variant={variant} className={cx('input input-checkbox', className)} {...props} />
+            {checkboxLabel && (
+              <label data-layer={layer + 1} className={cx("label-checkbox-text", disabled && "label-checkbox-text-disabled")}>
                 {checkboxLabel}
-              </Button>
-            </Flex>
-          ) : (
-            <Flex padding={0}>
-              <input type="checkbox" checked={checked} onChange={handleChange} disabled={disabled} data-variant={variant} className={cx('input input-checkbox', className)} {...props} />
-              {checkboxLabel && (
-                <label data-layer={layer + 1} className={cx("label-checkbox-text", disabled && "label-checkbox-text-disabled")}>
-                  {checkboxLabel}
-                </label>
-              )}
-            </Flex>
-          )}
-        </Paper>
+              </label>
+            )}
+          </Flex>
+        )}
       </Paper>
     </Flex>
   )

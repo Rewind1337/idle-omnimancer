@@ -117,40 +117,6 @@
         }
     }
 
-    &.input-checkbox,
-    &.input-radio,
-    &.input-button {
-        outline-offset: 0;
-        @each $variant in $button-colors {
-            &[data-variant="#{$variant}"] {
-                &:hover {
-                    outline: 100vmax solid var(--button-#{$variant});
-                }
-
-                &.button-transparent {
-                    outline-color: var(--button-#{$variant});
-                    &:hover {
-                        outline: 100vmax solid var(--button-#{$variant});
-                    }
-                }
-            }
-        }
-
-        @each $variant in $skill-colors {
-            &[data-variant="#{$variant}"] {
-                &:hover {
-                    outline: 100vmax solid var(--skill-#{$variant});
-                }
-
-                &.button-transparent {
-                    outline-color: var(--skill-#{$variant});
-                    &:hover {
-                        outline: 100vmax solid var(--skill-#{$variant});
-                    }
-                }
-            }
-        }
-    }
 
     &.input-number {
         appearance: textfield;

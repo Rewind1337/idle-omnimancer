@@ -16,7 +16,7 @@ export function FloatingPanel({
   const isRight = position === "right" || isTop
 
   return (
-    <Paper layer={(transparent === false ? 0 : null)} className={cx("floating-panel", "w-min", `floating-panel-${mode}`, className)} style={{
+    <Paper layer={(transparent === false ? 0 : null)} transparent={transparent} className={cx("floating-panel", "w-min", `floating-panel-${mode}`, className)} style={{
       zIndex: 99,
       position: "fixed",
       left: isRight ? "auto" : margin,

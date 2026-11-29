@@ -21,10 +21,6 @@
   border: 1px solid var(--paper-border);
   transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out, transform 0.2s ease-out, border-color 0.2s ease-out;
 
-  * {
-    border-color: inherit;
-  }
-
   &[data-layer="0"] {
     background-color: var(--paper-0);
   }
@@ -63,6 +59,7 @@
 
   &.paper-transparent {
     background-color: transparent;
+    border: 1px solid transparent;
   }
 
   &.paper-interactive:hover,

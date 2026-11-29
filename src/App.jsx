@@ -20,14 +20,14 @@ import { ShopButton } from "./components/buttons/ShopButton";
 import { MissionsButton } from "./components/buttons/MissionsButton";
 import { FloatingPanel } from "./components/FloatingPanel";
 import { SettingsModal } from "./components/modals/SettingsModal";
-import { IntroGuideModal } from "./components/modals/IntroGuideModal";
+
 import { ExplorationPage } from "./pages/ExplorationPage"
 import { CombatPage } from "./pages/CombatPage";
 import { UnveilingPage } from "./pages/UnveilingPage";
 import { CompanionPage } from "./pages/CompanionPage";
 import { ZenPage } from "./pages/ZenPage";
 import { TimeEnergyPanel } from "./components/TimeEnergyPanel";
-import { OTHER_ICONS } from "./data/iconLibrary";
+
 import { useGame } from "./hooks/useGame";
 
 import { SKILL_NAVIGATION, SHOP_NAVIGATION } from "./data/navigationData";
@@ -50,11 +50,7 @@ function ResponsivePage({
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight)
   const [navigationBottom, setNavigationBottom] = useState(96)
   const navigationRef = useRef(null)
-  const [activeGuideId, setActiveGuideId] = useState(null)
-  const { resetGame, player, markIntroGuideSeen } = useGame()
-  const currentGuideId = activePage === SHOP_NAVIGATION.id
-    ? "shop"
-    : SKILL_NAVIGATION.find(skill => skill.id === activePage)?.skillId ?? null
+  const { resetGame, player } = useGame()
 
   useEffect(() => {
     const handleResize = () => setViewportHeight(window.innerHeight)
@@ -83,27 +79,6 @@ function ResponsivePage({
       window.removeEventListener("resize", updateNavigationBottom)
     }
   }, [navigationPosition, navigationMode])
-
-  useEffect(() => {
-    if (activeGuideId) return
-
-    const nextGuideId = player.introGuides?.welcome !== true
-      ? "welcome"
-      : currentGuideId
-
-    if (nextGuideId && player.introGuides?.[nextGuideId] !== true) {
-      setActiveGuideId(nextGuideId)
-    }
-  }, [activeGuideId, currentGuideId, player.introGuides])
-
-  const closeGuide = useCallback(() => {
-    if (activeGuideId) markIntroGuideSeen(activeGuideId)
-    setActiveGuideId(null)
-  }, [activeGuideId, markIntroGuideSeen])
-
-  const openCurrentGuide = useCallback(() => {
-    setActiveGuideId(missionsModalVisible ? "missions" : (currentGuideId ?? "welcome"))
-  }, [currentGuideId, missionsModalVisible])
 
   const handleCloseBag = useCallback(() => setBagModalVisible(false), [])
   const closeBagButton = useMemo(() => (
@@ -134,19 +109,6 @@ function ResponsivePage({
       }}
     />
   )
-  const guideButton = (
-    <Button
-      variant="primary"
-      size="medium"
-      className="w-min"
-      icon={OTHER_ICONS.INFO}
-      aria-label="Open guide for the current page"
-      title="Guide"
-      onClick={openCurrentGuide}
-    >
-      Guide
-    </Button>
-  )
   const bagButton = (
     <BagButton
       active={bagModalVisible}
@@ -170,7 +132,6 @@ function ResponsivePage({
       {shopButton}
       {missionsButton}
       {bagButton}
-      {guideButton}
     </Flex>
   )
   const sideActionsRight = (
@@ -209,8 +170,7 @@ function ResponsivePage({
       {shopButton}
       {missionsButton}
       {bagButton}
-      {guideButton}
-    </FloatingPanel>
+          </FloatingPanel>
   ) : null
 
   return (
@@ -234,7 +194,6 @@ function ResponsivePage({
         onChange={onNavigationSettingsChange}
         onResetGame={handleResetGame}
       />
-      <IntroGuideModal guideId={activeGuideId} onClose={closeGuide} />
       {floatingButtons}
       {navigationPosition === "top" && (
         <FloatingPanel position="right" mode={navigationMode}>

@@ -495,6 +495,9 @@ const canStoreActionOutputs = (player, skill, action) => {
     // Model the inventory after all input items have been consumed. This
     // correctly accounts for inputs that free slots, including when an output
     // is the same item type as the consumed input.
+    const occupiedBeforeConsumption = Object.entries(inventory)
+        .filter(([itemId, amount]) => ITEM_DATA_BY_ID[itemId] && amount > 0)
+        .length
     const consumedItems = getActionConsumeTotals(action, player, skill) ?? {}
     const projectedInventory = { ...inventory }
     for (const [itemId, amount] of Object.entries(consumedItems)) {
@@ -511,7 +514,12 @@ const canStoreActionOutputs = (player, skill, action) => {
         ? Math.max(0, player.inventorySlots)
         : GLOBAL_CONFIG.startingBagSpace
 
-    return occupiedAfterConsumption + newOutputItemIds.length <= inventorySlots
+    const resultingSlots = occupiedAfterConsumption + newOutputItemIds.length
+
+    // A changed capacity can leave existing saves temporarily over their limit.
+    // Permit actions that do not increase the number of occupied Bag slots, so
+    // players can still destroy inputs or add to an existing stack.
+    return resultingSlots <= inventorySlots || resultingSlots <= occupiedBeforeConsumption
 }
 const canAffordUpgradeCosts = (player, costs = []) =>
     Array.isArray(costs) && costs.length > 0 && costs.every(cost =>

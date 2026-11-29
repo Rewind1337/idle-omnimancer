@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react"
+import { memo, useCallback, useMemo, useState } from "react"
 
 import '../Modal.scss'
 import "./BagModal.scss"
@@ -84,7 +84,7 @@ function BagModalContent({
     onSelectItem,
     onDeselect,
 }) {
-    const [activeGroup, setActiveGroup] = useState("all")
+    const [selectedGroup, setSelectedGroup] = useState("all")
     const [sortBy, setSortBy] = useState("value")
     const [sortAscending, setSortAscending] = useState(false)
     const inventory = useGameInventory()
@@ -94,12 +94,8 @@ function BagModalContent({
     const visibleBagGroupFilters = BAG_GROUP_FILTERS.filter(group =>
         !group.skillId || unlockedSkills.has(group.skillId)
     )
-    const activeGroupIsVisible = visibleBagGroupFilters.some(group => group.id === activeGroup)
+    const activeGroup = visibleBagGroupFilters.some(group => group.id === selectedGroup) ? selectedGroup : "all"
     const { buyBagSlot, sellItem } = useGameActions()
-
-    useEffect(() => {
-        if (!activeGroupIsVisible) setActiveGroup("all")
-    }, [activeGroupIsVisible])
 
     const inventoryEntries = useMemo(() => Object.entries(inventory)
         .filter(([itemId, amount]) => ITEM_DATA_BY_ID[itemId] && amount > 0), [inventory])
@@ -149,7 +145,7 @@ function BagModalContent({
     const coins = currencies.coins ?? 0
 
     const handleGroupChange = useCallback((groupId) => {
-        setActiveGroup(groupId)
+        setSelectedGroup(groupId)
         if (
             selectedItemId &&
             groupId !== "all" &&

@@ -207,6 +207,7 @@ function BagModalContent({
                         name="bag-filter"
                         values={visibleBagGroupFilters.map(group => ({
                             value: group.id,
+                            variant: group.variant,
                             label: <Flex direction="row" align="center" gap={6}><Icon size={16} variant={group.variant}>{group.icon}</Icon>{group.label}</Flex>,
                         }))}
                         value={activeGroup}

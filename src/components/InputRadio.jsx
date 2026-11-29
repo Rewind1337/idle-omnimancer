@@ -46,17 +46,20 @@ export function InputRadio({
               const optionLabel = typeof option === 'object'
                 ? option.label
                 : option
+              const optionVariant = typeof option === 'object'
+                ? option.variant ?? variant
+                : variant
 
               return (
                 <Flex key={`${name ?? 'radio'}-${index}`} className="input-radio-option">
                   {renderButtons ? (
-                    <Button transparent={(value === optionValue) ? false : true} variant={variant} checked={value === optionValue} disabled={disabled} onClick={() => handleChange(optionValue)} className={cx('input input-button')}>
+                    <Button transparent={(value === optionValue) ? false : true} variant={optionVariant} checked={value === optionValue} disabled={disabled} onClick={() => handleChange(optionValue)} className={cx('input input-button')}>
                       {optionLabel}
                     </Button>
                   ) : (
                     <>
-                      <input {...props} type="radio" name={name} value={optionValue} checked={value === optionValue} onChange={() => handleChange(optionValue)} disabled={disabled} data-variant={variant} className={cx('input input-radio', className)} />
-                      <label data-layer={layer + 1} data-variant={variant} className="label-checkbox-text">
+                      <input {...props} type="radio" name={name} value={optionValue} checked={value === optionValue} onChange={() => handleChange(optionValue)} disabled={disabled} data-variant={optionVariant} className={cx('input input-radio', className)} />
+                      <label data-layer={layer + 1} data-variant={optionVariant} className="label-checkbox-text">
                         {optionLabel}
                       </label>
                     </>

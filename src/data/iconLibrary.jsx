@@ -6,7 +6,7 @@ import {
     Circle, CircleChevronDown, CircleChevronUp, CircleChevronsDown, CircleChevronsUp, CircleDivide, CircleEllipsis, CircleEqual, CircleExclamationPoint, CircleLetterA, CircleLetterB,
     CircleLetterC, CircleLetterD, CircleLetterE, CircleLetterF, CircleLetterG, CircleLetterH, CircleLetterI, CircleLetterJ, Tally4, Sprout, BookUser, Astroid, HeartPulse,
     Milk, Lens, Gem, Volleyball, TreePine, Asterisk, Bone, Candy, Package, Squirrel, Award, Bird, BowArrow, Bug, Cat, Club, Dog, Dumbbell, Fish, FishingHook, FishingRod, Flower, Headphones,
-    HikingStick, HockeyStick, Kayak, Key, KeyRound, KeySquare, Medal, Megaphone, Panda, Pyramid, Rabbit, Rat, Shield, Shrimp, Shirt, ShoppingBasket, Snail, Spade, Square, SquareStar, Torus,
+    HikingStick, HockeyStick, Kayak, Key, KeyRound, KeySquare, Medal, Megaphone, Panda, Pyramid, Rabbit, Rat, Shield, Shrimp, Shirt, ShoppingBasket, Snail, Spade, SquareStar, Torus,
     Triangle, TriangleRight, Trophy, Turtle, UtilityPole, VectorPolygon, VectorSquare, Whistle, Worm, ZodiacAquarius, ZodiacGemini, ZodiacTaurus, Scan
 } from "lucide-react";
 

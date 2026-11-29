@@ -203,21 +203,19 @@ function BagModalContent({
                         <span>Total bag value: {totalBagValue.toLocaleString()} {totalBagValue === 1 ? "coin" : "coins"}</span>
                     </Flex>
 
-                    <Flex direction="row" wrap gap={6} className="bag-group-filters">
-                        {visibleBagGroupFilters.map(group => (
-                            <Button
-                                key={group.id}
-                                variant={group.variant}
-                                size="small"
-                                icon={group.icon}
-                                checked={activeGroup === group.id}
-                                className="bag-group-filter"
-                                onClick={() => handleGroupChange(group.id)}
-                            >
-                                {group.label}
-                            </Button>
-                        ))}
-                    </Flex>
+                    <InputRadio
+                        className="bag-group-filters"
+                        name="bag-filter"
+                        values={visibleBagGroupFilters.map(group => ({
+                            value: group.id,
+                            label: <Flex direction="row" align="center" gap={6}><Icon size={16} variant={group.variant}>{group.icon}</Icon>{group.label}</Flex>,
+                        }))}
+                        value={activeGroup}
+                        onChange={handleGroupChange}
+                        renderButtons
+                        variant="primary"
+                        layer={1}
+                    />
 
                     <Flex direction="row" align="center" justify="space-between" gap={8} className="bag-sort-row">
                         <InputRadio

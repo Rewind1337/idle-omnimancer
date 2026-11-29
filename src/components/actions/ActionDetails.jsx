@@ -24,16 +24,28 @@ export function ActionDetails({
             <Badge variant="transparent" interactive icon={OTHER_ICONS.HOURGLASS} tooltip={<Flex direction="column" gap={8}>
                 <Heading h="4" className="w-100 align-center">Action time</Heading>
                 <hr />
-                <EffectStack title="Action time effects" icon={OTHER_ICONS.HOURGLASS} entries={effectStacks.actionTime ?? []}
-                    summary={getActionEffectSummary(player, skill, action, "actionTime")} />
+                <EffectStack
+                    title="Action time effects"
+                    icon={OTHER_ICONS.HOURGLASS}
+                    entries={effectStacks.actionTime ?? []}
+                    emptyLabel={skill?.id === "skill:zen"
+                        ? "Zen uses a fixed six-minute cycle. Action Speed effects do not apply."
+                        : "No active effects."}
+                    summary={getActionEffectSummary(player, skill, action, "actionTime")}
+                />
             </Flex>}>
                 {actionTimeDisplay ?? (actionTime.toFixed(2) + "s")}
             </Badge>
             <Badge variant="transparent" interactive icon={OTHER_ICONS.SPARKLES} tooltip={<Flex direction="column" gap={8}>
                 <Heading h="4" className="w-100 align-center">Action XP</Heading>
                 <hr />
-                <EffectStack title="Action XP effects" icon={OTHER_ICONS.SPARKLES} entries={effectStacks.xpGain ?? []}
-                    summary={getActionEffectSummary(player, skill, action, "xpGain")} />
+                <EffectStack
+                    title="Action XP effects"
+                    icon={OTHER_ICONS.SPARKLES}
+                    entries={effectStacks.xpGain ?? []}
+                    emptyLabel="No active Action XP bonuses affect this action."
+                    summary={getActionEffectSummary(player, skill, action, "xpGain")}
+                />
             </Flex>}>
                 {actionXP.toFixed(1)} XP
             </Badge>

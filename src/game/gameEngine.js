@@ -105,7 +105,9 @@ const isEligibleSelectedItem = (action, item, player = null) => {
     if (Number.isFinite(selection.minTier) && item.tier < selection.minTier) return false
     if (Number.isFinite(selection.maxTier) && item.tier > selection.maxTier) return false
     if ((selection.excludeTypes ?? []).includes(item.type)) return false
-    if ((selection.excludeGroups ?? []).includes(item.group)) return false
+    if ((selection.excludeGroups ?? []).some(group =>
+        item.group === group || item.groups?.includes(group)
+    )) return false
 
     const matchesSelection = (selection.groups ?? []).some(group =>
         item.group === group || item.groups?.includes(group)
@@ -500,9 +502,14 @@ const canStoreActionOutputs = (player, skill, action) => {
         .length
     const consumedItems = getActionConsumeTotals(action, player, skill) ?? {}
     const projectedInventory = { ...inventory }
-    for (const [itemId, amount] of Object.entries(consumedItems)) {
-        if (!ITEM_DATA_BY_ID[itemId]) continue
-        projectedInventory[itemId] = Math.max(0, (projectedInventory[itemId] ?? 0) - amount)
+
+    // Preservation can keep every input item, so never rely on consumed
+    // inputs freeing Bag slots when a preservation roll is possible.
+    if (getActionPreservationChance(player, skill, action) <= 0) {
+        for (const [itemId, amount] of Object.entries(consumedItems)) {
+            if (!ITEM_DATA_BY_ID[itemId]) continue
+            projectedInventory[itemId] = Math.max(0, (projectedInventory[itemId] ?? 0) - amount)
+        }
     }
 
     const occupiedAfterConsumption = Object.entries(projectedInventory)

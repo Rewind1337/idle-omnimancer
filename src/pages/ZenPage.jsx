@@ -35,6 +35,14 @@ const formatDuration = milliseconds => {
     return minutes + ":" + String(seconds).padStart(2, "0")
 }
 
+function ZenActionIcon({ icon, size = 32 }) {
+    return (
+        <span className="zen-action-icon" style={{ "--zen-action-icon-size": size + "px" }}>
+            {cloneElement(icon, { size, strokeWidth: 1.75 })}
+        </span>
+    )
+}
+
 function MeditationLevelBadge({ level }) {
     return (
         <Badge
@@ -64,17 +72,8 @@ function MeditationTierOption({ action, player, selected, currentCycle, onSelect
     return (
         <Paper layer={2} variant="zen" selected={selected} className="zen-tier-card">
             <Flex direction="row" align="center" gap={12}>
-                <Paper round layer={0} variant="zen" padding={4} className="w-min">
-                    <Icon
-                        size={48}
-                        variant="zen"
-                        outerRunes="wide"
-                        outerShape={7}
-                        innerRunes="gap"
-                        innerShape={action.tier === 1 ? 5 : 8}
-                    >
-                        {cloneElement(icon, { size: 30 })}
-                    </Icon>
+                <Paper round layer={0} variant="zen" padding={8} className="w-min">
+                    <ZenActionIcon icon={icon} size={32} />
                 </Paper>
                 <Flex direction="column" gap={8} className="flex-grow">
                     <Flex direction="row" align="center" wrap gap={6}>
@@ -173,17 +172,8 @@ export function ZenPage() {
             <Paper layer={0} className="zen-meditation-section">
                 <Flex direction="column" gap={16}>
                     <Flex direction="row" align="center" gap={12}>
-                        <Paper round layer={1} variant="zen" padding={4} className="w-min">
-                            <Icon
-                                size={48}
-                                variant="zen"
-                                outerRunes="wide"
-                                outerShape={7}
-                                innerRunes="gap"
-                                innerShape={8}
-                            >
-                                {cloneElement(OTHER_ICONS.MEDITATE, { size: 30 })}
-                            </Icon>
+                        <Paper round layer={1} variant="zen" padding={8} className="w-min">
+                            <ZenActionIcon icon={OTHER_ICONS.MEDITATE} size={32} />
                         </Paper>
                         <Flex direction="column" gap={4}>
                             <Heading h="2">Meditate</Heading>
@@ -238,14 +228,12 @@ export function ZenPage() {
                             <Paper layer={2} variant="zen" padding={12} className="zen-selected-action">
                                 <Flex direction="row" align="center" justify="space-between" gap={12} wrap>
                                     <Flex direction="row" align="center" gap={10}>
-                                        <Icon
-                                            size={40}
-                                            variant="zen"
-                                            outerShape={7}
-                                            innerShape={selectedTier.tier === 1 ? 5 : 8}
-                                        >
-                                            {cloneElement(ZEN_MEDITATION_ICONS[selectedTier.id] ?? OTHER_ICONS.MEDITATE, { size: 26 })}
-                                        </Icon>
+                                        <Paper round layer={1} variant="zen" padding={6} className="w-min">
+                                            <ZenActionIcon
+                                                icon={ZEN_MEDITATION_ICONS[selectedTier.id] ?? OTHER_ICONS.MEDITATE}
+                                                size={28}
+                                            />
+                                        </Paper>
                                         <Flex direction="column" gap={2}>
                                             <Text size="xsmall">Selected Action</Text>
                                             <Heading h="3">{selectedTier.name}</Heading>

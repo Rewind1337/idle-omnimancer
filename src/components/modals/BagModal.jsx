@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from "react"
+import { cloneElement, memo, useCallback, useMemo, useState } from "react"
 
 import '../Modal.scss'
 import "./BagModal.scss"
@@ -208,7 +208,7 @@ function BagModalContent({
                         values={visibleBagGroupFilters.map(group => ({
                             value: group.id,
                             variant: group.variant,
-                            label: <Flex direction="row" align="center" gap={6}><Icon size={16} variant={group.variant}>{group.icon}</Icon>{group.label}</Flex>,
+                            label: <Flex direction="row" align="center" gap={6}><span className="bag-group-filter-icon">{cloneElement(group.icon, { size: 16 })}</span>{group.label}</Flex>,
                         }))}
                         value={activeGroup}
                         onChange={handleGroupChange}

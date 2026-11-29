@@ -50,6 +50,9 @@ const BAG_GROUP_FILTERS = [
     { id: "shop", label: "Shop", icon: SHOP_ICONS.GENERAL_GOODS, variant: "shop" },
 ]
 
+const itemBelongsToBagGroup = (item, groupId) =>
+    groupId === "all" || item?.group === groupId || item?.groups?.includes(groupId)
+
 const BagInventoryItem = memo(function BagInventoryItem({
     itemId,
     amount,
@@ -102,7 +105,7 @@ function BagModalContent({
     const filteredInventoryEntries = useMemo(() => {
         const filtered = activeGroup === "all"
             ? [...inventoryEntries]
-            : inventoryEntries.filter(([itemId]) => ITEM_DATA_BY_ID[itemId]?.group === activeGroup)
+            : inventoryEntries.filter(([itemId]) => itemBelongsToBagGroup(ITEM_DATA_BY_ID[itemId], activeGroup))
 
         filtered.sort(([firstId], [secondId]) => {
             const first = ITEM_DATA_BY_ID[firstId]
@@ -149,7 +152,7 @@ function BagModalContent({
         if (
             selectedItemId &&
             groupId !== "all" &&
-            ITEM_DATA_BY_ID[selectedItemId]?.group !== groupId
+            !itemBelongsToBagGroup(ITEM_DATA_BY_ID[selectedItemId], groupId)
         ) {
             onDeselect()
         }

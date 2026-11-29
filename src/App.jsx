@@ -28,6 +28,7 @@ import { CompanionPage } from "./pages/CompanionPage";
 import { ZenPage } from "./pages/ZenPage";
 import { TimeEnergyPanel } from "./components/TimeEnergyPanel";
 
+import { OTHER_ICONS } from "./data/iconLibrary";
 import { useGame } from "./hooks/useGame";
 
 import { SKILL_NAVIGATION, SHOP_NAVIGATION } from "./data/navigationData";
@@ -105,7 +106,6 @@ function ResponsivePage({
       onClick={() => {
         setMissionsModalTab("overview")
         setMissionsModalVisible(true)
-        if (player.introGuides?.missions !== true) setActiveGuideId("missions")
       }}
     />
   )

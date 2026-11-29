@@ -6,6 +6,21 @@
         width: 264px;
     }
 
+    .time-energy-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+
+        svg {
+            display: block;
+            width: 20px;
+            height: 20px;
+        }
+    }
+
     .time-energy-caption {
         opacity: 0.8;
         text-align: center;

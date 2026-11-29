@@ -28,10 +28,10 @@ export function InputRadio({
   }
 
   return (
-    <Flex direction="column" padding={0}>
+    <Flex direction="column" padding={0} className={cx(className)}>
       <Paper layer={layer} variant={variant} interactive={!disabled} padding={4} className="clip-overflow">
         {label && (
-          <label data-layer={layer} data-variant={variant} className={cx('label input-label', className)}>
+          <label data-layer={layer} data-variant={variant} className={cx('label input-label')}>
             {label}
           </label>
         )}

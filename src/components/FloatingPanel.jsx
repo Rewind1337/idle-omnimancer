@@ -9,13 +9,14 @@ export function FloatingPanel({
   margin = 8,
   position = "left",
   mode = "detailed",
+  transparent = false,
   top = null,
 }) {
   const isTop = position === "top-right"
   const isRight = position === "right" || isTop
 
   return (
-    <Paper layer={0} className={cx("floating-panel", "w-min", `floating-panel-${mode}`, className)} style={{
+    <Paper layer={(transparent === false ? 0 : null)} className={cx("floating-panel", "w-min", `floating-panel-${mode}`, className)} style={{
       zIndex: 99,
       position: "fixed",
       left: isRight ? "auto" : margin,

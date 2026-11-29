@@ -219,7 +219,7 @@ function BagModalContent({
                         ))}
                     </Flex>
 
-                    <Flex direction="row" align="center" justify="space-between" wrap gap={8} className="bag-sort-row">
+                    <Flex direction="row" align="center" justify="space-between" gap={8} className="bag-sort-row">
                         <InputRadio
                             label="Sort by"
                             values={[

@@ -242,7 +242,7 @@ function ResponsivePage({
         </FloatingPanel>
       )}
       {player.timeEnergy?.unlocked && activePage !== SKILL_NAVIGATION.find(skill => skill.skillId === "skill:zen")?.id && (
-        <FloatingPanel position="top-right" top={navigationPosition === "top" ? navigationBottom : 8} direction="column" mode={navigationMode}>
+        <FloatingPanel transparent position="top-right" top={navigationPosition === "top" ? navigationBottom : 8} direction="column" mode={navigationMode}>
           <TimeEnergyPanel />
         </FloatingPanel>
       )}

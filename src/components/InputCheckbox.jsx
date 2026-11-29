@@ -24,7 +24,7 @@ export function InputCheckbox({
   }
 
   return (
-    <Flex direction="column" padding={0} gap={8}>
+    <Flex direction="column" padding={0} gap={8} className={cx(className)}>
       <Paper layer={layer} variant={variant} interactive={true} padding={4} className="clip-overflow">
         {label && (
           <label data-layer={layer} data-variant={variant} className={cx('label input-label')}>

@@ -107,8 +107,9 @@ const isEligibleSelectedItem = (action, item, player = null) => {
     if ((selection.excludeTypes ?? []).includes(item.type)) return false
     if ((selection.excludeGroups ?? []).includes(item.group)) return false
 
-    const matchesSelection = (selection.groups ?? []).includes(item.group) ||
-        (selection.types ?? []).includes(item.type)
+    const matchesSelection = (selection.groups ?? []).some(group =>
+        item.group === group || item.groups?.includes(group)
+    ) || (selection.types ?? []).includes(item.type)
     if (!matchesSelection) return false
 
     if (Number.isFinite(item.requiredUnveilingLevel) && player) {

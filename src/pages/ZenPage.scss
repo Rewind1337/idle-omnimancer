@@ -9,6 +9,18 @@
         opacity: 0.9;
     }
 
+    .zen-selected-action {
+        width: 100%;
+
+        .action-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 6px;
+            padding-top: 8px;
+        }
+    }
+
     .zen-tier-card {
         width: 100%;
 
@@ -19,6 +31,23 @@
         .text {
             white-space: normal;
         }
+
+        .action-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 6px;
+        }
+    }
+}
+
+.modal-backdrop.modal-zen-action-selection {
+    .modal-wrapper {
+        width: min(900px, calc(100vw - 64px));
+    }
+
+    .zen-tier-card {
+        width: 100%;
     }
 }
 
@@ -26,6 +55,12 @@
     .page-flex-zen {
         .zen-tier-card > .flex {
             align-items: flex-start;
+        }
+    }
+
+    .modal-backdrop.modal-zen-action-selection {
+        .modal-wrapper {
+            width: calc(100vw - 24px);
         }
     }
 }

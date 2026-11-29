@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from "react"
+import { cloneElement, memo, useCallback, useMemo, useState } from "react"
 
 import '../Modal.scss'
 import "./BagModal.scss"
@@ -49,6 +49,9 @@ const BAG_GROUP_FILTERS = [
     { id: "companions", label: "Companions", icon: SKILL_ICONS.COMPANIONS, variant: "companions", skillId: "skill:companions" },
     { id: "shop", label: "Shop", icon: SHOP_ICONS.GENERAL_GOODS, variant: "shop" },
 ]
+
+const itemBelongsToBagGroup = (item, groupId) =>
+    groupId === "all" || item?.group === groupId || item?.groups?.includes(groupId)
 
 const BagInventoryItem = memo(function BagInventoryItem({
     itemId,
@@ -102,7 +105,7 @@ function BagModalContent({
     const filteredInventoryEntries = useMemo(() => {
         const filtered = activeGroup === "all"
             ? [...inventoryEntries]
-            : inventoryEntries.filter(([itemId]) => ITEM_DATA_BY_ID[itemId]?.group === activeGroup)
+            : inventoryEntries.filter(([itemId]) => itemBelongsToBagGroup(ITEM_DATA_BY_ID[itemId], activeGroup))
 
         filtered.sort(([firstId], [secondId]) => {
             const first = ITEM_DATA_BY_ID[firstId]
@@ -149,7 +152,7 @@ function BagModalContent({
         if (
             selectedItemId &&
             groupId !== "all" &&
-            ITEM_DATA_BY_ID[selectedItemId]?.group !== groupId
+            !itemBelongsToBagGroup(ITEM_DATA_BY_ID[selectedItemId], groupId)
         ) {
             onDeselect()
         }
@@ -204,7 +207,8 @@ function BagModalContent({
                         name="bag-filter"
                         values={visibleBagGroupFilters.map(group => ({
                             value: group.id,
-                            label: <Flex direction="row" align="center" gap={6}><Icon size={16} variant={group.variant}>{group.icon}</Icon>{group.label}</Flex>,
+                            variant: group.variant,
+                            label: <Flex direction="row" align="center" gap={6}><span className="bag-group-filter-icon">{cloneElement(group.icon, { size: 16 })}</span>{group.label}</Flex>,
                         }))}
                         value={activeGroup}
                         onChange={handleGroupChange}

@@ -1,4 +1,4 @@
-import { ITEM_SPRITES, OTHER_ICONS } from "./iconLibrary"
+import { ARTIFACT_ICONS, ITEM_SPRITES, OTHER_ICONS } from "./iconLibrary"
 import { humanize } from "../utility/helpers"
 import { RESEARCH_BREAKTHROUGH_CONFIG } from "./researchBreakthroughConfig"
 
@@ -275,7 +275,10 @@ const getItemClassification = (item) => {
         return { group: "artifacts", type: item.type }
     }
     if (item.type === "resource") {
-        return { group: "exploration", type: "resource" }
+        // Exploration resources are also available as Combat rewards, so show
+        // them in both Bag categories while retaining Exploration as their
+        // primary group for existing selection and production rules.
+        return { group: "exploration", groups: ["exploration", "combat"], type: "resource" }
     }
     if (item.id.includes("_catalyst_")) {
         return { group: "transmutation", type: "catalyst" }
@@ -291,7 +294,7 @@ export const ITEM_DATA = ALL_ITEM_DEFINITIONS.map(item => ({
     ...getItemClassification(item),
     baseValue: item.baseValue ?? getBaseItemValue(item.tier),
     name: item.name ?? humanize(item.id.replace(/^item:/, "")),
-    icon: item.icon ?? ITEM_SPRITES[item.id] ?? OTHER_ICONS.STAR,
+    icon: item.icon ?? ARTIFACT_ICONS[item.id] ?? ITEM_SPRITES[item.id] ?? OTHER_ICONS.STAR,
 }))
 
 export const ITEM_DATA_BY_ID = Object.fromEntries(
@@ -342,7 +345,7 @@ export const CURRENCY_DATA_BY_ID = Object.fromEntries(
 // shared by inventory filtering and Unveiling's Material Destruction actions.
 export const getInventoryItemsByGroup = (inventory, group) =>
     ITEM_DATA
-        .filter(item => item.group === group && (inventory?.[item.id] ?? 0) > 0)
+        .filter(item => (item.group === group || item.groups?.includes(group)) && (inventory?.[item.id] ?? 0) > 0)
         .map(item => ({ ...item, amount: inventory[item.id] }))
 
 export const getInventoryItemsByType = (inventory, type) =>

@@ -1,3 +1,5 @@
+import { cloneElement } from "react"
+
 import { Badge } from "./Badge"
 import { Button } from "./Button"
 import { Flex } from "./Flex"
@@ -44,7 +46,7 @@ export function TimeEnergyPanel({ inline = false }) {
             <Flex direction="row" gap={8}>
                 <Flex direction="row" align="center" justify="space-between">
                     <Flex direction="row" gap={8} align="center">
-                        {OTHER_ICONS.HOURGLASS}
+                        <span className="time-energy-icon">{cloneElement(OTHER_ICONS.HOURGLASS, { size: 20 })}</span>
                         <Heading h="3" variant="zen">Time Energy</Heading>
                     </Flex>
                     <Badge

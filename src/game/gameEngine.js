@@ -105,10 +105,13 @@ const isEligibleSelectedItem = (action, item, player = null) => {
     if (Number.isFinite(selection.minTier) && item.tier < selection.minTier) return false
     if (Number.isFinite(selection.maxTier) && item.tier > selection.maxTier) return false
     if ((selection.excludeTypes ?? []).includes(item.type)) return false
-    if ((selection.excludeGroups ?? []).includes(item.group)) return false
+    if ((selection.excludeGroups ?? []).some(group =>
+        item.group === group || item.groups?.includes(group)
+    )) return false
 
-    const matchesSelection = (selection.groups ?? []).includes(item.group) ||
-        (selection.types ?? []).includes(item.type)
+    const matchesSelection = (selection.groups ?? []).some(group =>
+        item.group === group || item.groups?.includes(group)
+    ) || (selection.types ?? []).includes(item.type)
     if (!matchesSelection) return false
 
     if (Number.isFinite(item.requiredUnveilingLevel) && player) {
@@ -435,14 +438,12 @@ export const getItemActionSources = (itemId, player = null) => {
 // every eligible random reward as a possible new type before the action finishes.
 const canStoreActionOutputs = (player, skill, action) => {
     const inventory = player.inventory ?? {}
-    const occupiedSlots = Object.entries(inventory)
-        .filter(([itemId, amount]) => ITEM_DATA_BY_ID[itemId] && amount > 0)
-        .length
     const outputMultiplier = getActionOutputMultiplier(player, skill, action)
     const possibleItemIds = outputMultiplier > 0
         ? getActionOutputs(action).map(output => output.item)
         : []
 
+    // Every configured breakthrough reward is a possible distinct output.
     if (skill.id === RESEARCH_BREAKTHROUGH_CONFIG.skillId) {
         possibleItemIds.push(...getResearchBreakthroughItems(
             player.researchBreakthroughTier,
@@ -453,39 +454,35 @@ const canStoreActionOutputs = (player, skill, action) => {
     const selectedItemId = player.skills?.[skill.id]?.actions?.[action.id]?.selectedItemId
     const selectedItem = ITEM_DATA_BY_ID[selectedItemId]
 
+    // A duplicate companion container can produce its corresponding
+    // experience item. A first discovery unlocks the companion instead.
     if (action.processesCompanionContainers && selectedItem?.type === "companionContainer") {
         const companion = COMPANION_DATA_BY_CONTAINER_ID[selectedItem.id]
-        if (!companion || !player.unlockedCompanions?.includes(companion.id)) return true
-
-        const duplicateReward = skill.companionRewards?.experienceItemsByElement?.[selectedItem.variant]
-        const duplicateRewardAmount = (companion.duplicateCandyAmount ?? companion.tier ?? 1) * outputMultiplier
-        const inventorySlots = player.inventorySlots ?? GLOBAL_CONFIG.startingBagSpace
-        const rewardItemsToAdd = duplicateReward && duplicateRewardAmount > 0 && !(inventory[duplicateReward] > 0)
-            ? [duplicateReward]
-            : []
-        const containerSlotFreed = (inventory[selectedItem.id] ?? 0) === 1
-        const availableSlots = inventorySlots - occupiedSlots + (containerSlotFreed ? 1 : 0)
-        if (rewardItemsToAdd.length > 0 && availableSlots <= 0) return false
+        if (companion && player.unlockedCompanions?.includes(companion.id)) {
+            const duplicateReward = skill.companionRewards?.experienceItemsByElement?.[selectedItem.variant]
+            const duplicateRewardAmount = (companion.duplicateCandyAmount ?? companion.tier ?? 1) * outputMultiplier
+            if (duplicateReward && duplicateRewardAmount > 0) possibleItemIds.push(duplicateReward)
+        }
     }
 
+    // Identification can produce either the identified artifact or its salvage.
+    // Reserve room for every possible result, not just one of the alternatives.
     if (action.processesUnidentifiedArtifacts && selectedItem?.type === "unidentifiedArtifact") {
-        const identifiedArtifact = ITEM_DATA_BY_ID[selectedItem.revealsItemId]
-        const artifactAlreadyOwned = (inventory[selectedItem.revealsItemId] ?? 0) > 0
-        const itemSlotFreed = (inventory[selectedItem.id] ?? 0) === 1
-        const availableSlots = (player.inventorySlots ?? GLOBAL_CONFIG.startingBagSpace) -
-            occupiedSlots + (itemSlotFreed ? 1 : 0)
-        const trashItem = ARTIFACT_TRASH_BY_SOURCE_ID[selectedItem.revealsItemId]
-        const trashAlreadyOwned = trashItem?.type === "artifactTrash" && (inventory[trashItem.id] ?? 0) > 0
-        const isFirstDiscovery = !(player.identifiedArtifacts ?? []).includes(selectedItem.revealsItemId)
-        const artifactNeedsSlot = !isFirstDiscovery && !artifactAlreadyOwned
-        const trashNeedsSlot = trashItem?.type === "artifactTrash" && !trashAlreadyOwned
-        if (
-            identifiedArtifact?.type === "artifact" &&
-            (artifactNeedsSlot || trashNeedsSlot) &&
-            availableSlots <= 0
-        ) return false
+        const artifactId = selectedItem.revealsItemId
+        const artifact = ITEM_DATA_BY_ID[artifactId]
+        const trashItem = ARTIFACT_TRASH_BY_SOURCE_ID[artifactId]
+        const chance = Math.max(0, Math.min(1, action.identificationChance ?? 0.1))
+        const isFirstDiscovery = !(player.identifiedArtifacts ?? []).includes(artifactId)
+
+        if (artifact?.type === "artifact" && chance > 0 && !isFirstDiscovery) {
+            possibleItemIds.push(artifactId)
+        }
+        if (trashItem?.type === "artifactTrash" && chance < 1) {
+            possibleItemIds.push(trashItem.id)
+        }
     }
 
+    // Companion containers found as bonus drops are also possible outputs.
     const companionContainerId = typeof action.companionContainer === "string"
         ? action.companionContainer
         : action.companionContainer?.item
@@ -496,22 +493,41 @@ const canStoreActionOutputs = (player, skill, action) => {
     ) {
         possibleItemIds.push(companionContainerId)
     }
-    const newItemIds = [...new Set(possibleItemIds)]
-        .filter(itemId => ITEM_DATA_BY_ID[itemId] && !(inventory[itemId] > 0))
+
+    // Model the inventory after all input items have been consumed. This
+    // correctly accounts for inputs that free slots, including when an output
+    // is the same item type as the consumed input.
+    const occupiedBeforeConsumption = Object.entries(inventory)
+        .filter(([itemId, amount]) => ITEM_DATA_BY_ID[itemId] && amount > 0)
+        .length
+    const consumedItems = getActionConsumeTotals(action, player, skill) ?? {}
+    const projectedInventory = { ...inventory }
+
+    // Preservation can keep every input item, so never rely on consumed
+    // inputs freeing Bag slots when a preservation roll is possible.
+    if (getActionPreservationChance(player, skill, action) <= 0) {
+        for (const [itemId, amount] of Object.entries(consumedItems)) {
+            if (!ITEM_DATA_BY_ID[itemId]) continue
+            projectedInventory[itemId] = Math.max(0, (projectedInventory[itemId] ?? 0) - amount)
+        }
+    }
+
+    const occupiedAfterConsumption = Object.entries(projectedInventory)
+        .filter(([itemId, amount]) => ITEM_DATA_BY_ID[itemId] && amount > 0)
+        .length
+    const newOutputItemIds = [...new Set(possibleItemIds)]
+        .filter(itemId => ITEM_DATA_BY_ID[itemId] && !(projectedInventory[itemId] > 0))
     const inventorySlots = Number.isFinite(player.inventorySlots)
         ? Math.max(0, player.inventorySlots)
         : GLOBAL_CONFIG.startingBagSpace
 
-    // A selected input that is consumed by this action can free its slot for
-    // the output. This matters for artifact identification when the Bag is full.
-    const selectedInputSlotFreed = Boolean(
-        action.inputSelection &&
-        selectedItemId &&
-        (inventory[selectedItemId] ?? 0) === 1
-    )
-    return occupiedSlots - (selectedInputSlotFreed ? 1 : 0) + newItemIds.length <= inventorySlots
-}
+    const resultingSlots = occupiedAfterConsumption + newOutputItemIds.length
 
+    // A changed capacity can leave existing saves temporarily over their limit.
+    // Permit actions that do not increase the number of occupied Bag slots, so
+    // players can still destroy inputs or add to an existing stack.
+    return resultingSlots <= inventorySlots || resultingSlots <= occupiedBeforeConsumption
+}
 const canAffordUpgradeCosts = (player, costs = []) =>
     Array.isArray(costs) && costs.length > 0 && costs.every(cost =>
         typeof cost.item === "string" &&
@@ -1058,6 +1074,11 @@ const getActionBaseDurationSeconds = (skill, action, player = null) => {
 
 export const getActionDurationMs = (skill, action, player = null) => {
     const baseSeconds = getActionBaseDurationSeconds(skill, action, player)
+
+    // Meditation has a fixed six-minute cycle. General Action Speed bonuses
+    // are intentionally excluded from Zen, just as item output is.
+    if (skill.id === ZEN_CONFIG.id) return Math.max(1, baseSeconds * 1000)
+
     const elementTimeMultiplier = skill.elementModifiers?.[action.element]?.timeMultiplier ?? 1
     const bonuses = player
         ? getBonusForEffect(getActionMilestoneBonuses(player, skill, action), "actionTime")
@@ -1129,6 +1150,9 @@ export const getActionManaCost = (skill, action, player = null) => {
 }
 
 export const getActionOutputMultiplier = (player, skill, action) => {
+    // Zen cycles do not produce items and cannot benefit from Item Output.
+    if (skill.id === ZEN_CONFIG.id) return 1
+
     const bonuses = getBonusForEffect(getActionMilestoneBonuses(player, skill, action), "itemOutput")
     return Math.max(0, 1 + bonuses.mult + bonuses.flat)
 }
@@ -1297,6 +1321,9 @@ export const getActionEffectStacks = (player, skill, action) => {
 
     const getActiveEffects = (effect) => {
         const entries = []
+        // Zen's cycle duration is fixed and its cycles have no item output.
+        if (skill.id === ZEN_CONFIG.id && ["actionTime", "itemOutput"].includes(effect)) return entries
+
         const elementProperty = elementProperties[effect]
         const elementValue = elementProperty
             ? skill.elementModifiers?.[action.element]?.[elementProperty]
@@ -2366,13 +2393,14 @@ const advanceMeditation = (player, deltaMs, requestedTierId) => {
     return progressedMs
 }
 
-const advanceRunningActions = (player, deltaMs) => {
+const advanceRunningActions = (player, deltaMs, allowZenProgress = true) => {
     let idleMs = player.activeAction ? 0 : deltaMs
     let eligibleMs = 0
 
     // Manually selecting Meditate uses the same persisted timer as automatic idle Zen.
     if (player.activeAction?.skillId === ZEN_CONFIG.id) {
-        eligibleMs = advanceMeditation(player, deltaMs, player.activeAction.actionId)
+        if (allowZenProgress) advanceMeditation(player, deltaMs, player.activeAction.actionId)
+        // Meditation itself is never eligible for Time Energy acceleration.
     } else if (player.activeAction) {
         const { skillId, actionId } = player.activeAction
         const skill = SKILL_CONFIG_BY_ID[skillId]
@@ -2436,7 +2464,7 @@ const advanceRunningActions = (player, deltaMs) => {
 
 // Advance ordinary time once. Any interval left after an action stops is
 // immediately treated as idle, including inside the same offline slice.
-const advanceGameCore = (playerState, deltaMs, isOffline) => {
+const advanceGameCore = (playerState, deltaMs, isOffline, allowZenProgress = true) => {
     const player = structuredClone(playerState)
     const maxSliceMs = isOffline && deltaMs > 1000 ? 1000 : Math.min(100, deltaMs)
     let remainingMs = deltaMs
@@ -2458,15 +2486,18 @@ const advanceGameCore = (playerState, deltaMs, isOffline) => {
             manaBefore + manaRegeneration * (sliceMs / 1000)
         )
 
-        const activity = advanceRunningActions(player, sliceMs)
+        const activity = advanceRunningActions(player, sliceMs, allowZenProgress)
         // Mana regeneration is also simulation progress. It may justify
         // acceleration by itself, but only until the pool reaches capacity.
         let sliceEligibleMs = Math.max(activity.eligibleMs, manaEligibleMs)
 
         if (activity.idleMs > 0) {
             if (player.zen?.unlocked) {
-                const meditationMs = advanceMeditation(player, activity.idleMs, player.zen.selectedTierId)
-                sliceEligibleMs = Math.max(sliceEligibleMs, meditationMs)
+                if (allowZenProgress) {
+                    // Automatic meditation advances during real elapsed time,
+                    // but it never makes the interval eligible for acceleration.
+                    advanceMeditation(player, activity.idleMs, player.zen.selectedTierId)
+                }
             } else if (isOffline && player.timeEnergy?.unlocked) {
                 // Before Zen is purchased, only qualifying offline idle generates energy.
                 addTimeEnergy(player, activity.idleMs / TIME_ENERGY_CONFIG.idleGenerationDivisor)
@@ -2504,7 +2535,7 @@ export const advanceGame = (playerState, deltaMs, now = Date.now(), isOffline = 
 
         while (energyBudgetMs > 0 && extraElapsedMs < deltaMs) {
             const stepMs = Math.min(100, energyBudgetMs, deltaMs - extraElapsedMs)
-            const candidate = advanceGameCore(player, stepMs, false)
+            const candidate = advanceGameCore(player, stepMs, false, false)
             const eligibleStepMs = Math.min(stepMs, candidate.eligibleMs)
             if (eligibleStepMs <= 0) break
 
@@ -2512,7 +2543,7 @@ export const advanceGame = (playerState, deltaMs, now = Date.now(), isOffline = 
             // action stops partway through this chunk, replay only its eligible
             // portion so charged energy and additional simulation time match.
             const extra = eligibleStepMs < stepMs
-                ? advanceGameCore(player, eligibleStepMs, false)
+                ? advanceGameCore(player, eligibleStepMs, false, false)
                 : candidate
             const spentMs = Math.min(eligibleStepMs, extra.eligibleMs, player.timeEnergy.currentMs)
             if (spentMs <= 0) break

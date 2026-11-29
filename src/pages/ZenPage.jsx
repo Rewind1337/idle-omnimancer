@@ -35,6 +35,19 @@ const formatDuration = milliseconds => {
     return minutes + ":" + String(seconds).padStart(2, "0")
 }
 
+function MeditationLevelBadge({ level }) {
+    return (
+        <Badge
+            variant="transparent"
+            size="small"
+            icon={OTHER_ICONS.STAR}
+            tooltip="Each meditation action has its own level and XP progression. At level 100 it continues to generate Time Energy, but no longer gains tier XP."
+        >
+            Lv. {level}
+        </Badge>
+    )
+}
+
 function MeditationTierOption({ action, player, selected, currentCycle, onSelect }) {
     const actionState = player.skills?.[ZEN_CONFIG.id]?.actions?.[action.id] ?? { level: 1, xp: 0 }
     const xpTable = getActionXPTable(action.id) ?? []
@@ -69,6 +82,7 @@ function MeditationTierOption({ action, player, selected, currentCycle, onSelect
                         <Badge variant="zen" size="small">Tier {action.tier}</Badge>
                         {selected && <Badge variant="zen" size="small" icon={OTHER_ICONS.CHECK_CIRCLE}>Selected</Badge>}
                         {currentCycle && <Badge variant="secondary" size="small" icon={OTHER_ICONS.HOURGLASS}>Current Cycle</Badge>}
+                        <MeditationLevelBadge level={actionState.level ?? 1} />
                     </Flex>
                     <Text size="small">{action.description}</Text>
 
@@ -235,6 +249,7 @@ export function ZenPage() {
                                         <Flex direction="column" gap={2}>
                                             <Text size="xsmall">Selected Action</Text>
                                             <Heading h="3">{selectedTier.name}</Heading>
+                                            <MeditationLevelBadge level={player.skills?.[skillId]?.actions?.[selectedTier.id]?.level ?? 1} />
                                         </Flex>
                                         <Badge variant="zen" size="small">Tier {selectedTier.tier}</Badge>
                                     </Flex>

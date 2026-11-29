@@ -22,8 +22,13 @@
     .bag-group-filters {
         min-width: 0;
 
-        .bag-group-filter {
+        .input-radio-option {
             flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .input-button {
+            width: 100%;
         }
 
         .bag-group-filter-icon {
